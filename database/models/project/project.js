@@ -57,9 +57,11 @@ export default (sequelize) => {
   );
 
   // Add associations if needed in the future
-  Project.associate = (models) => {
-    // Example: Project.hasMany(models.ProjectImages, { foreignKey: "project_id", as: "images" });
-    // Example: Project.belongsTo(models.User, { foreignKey: "created_by", as: "creator" });
+   Project.associate = (models) => {
+    Project.hasMany(models.GalleryCategory, {
+      foreignKey: "project_id",
+      as: "galleryCategories",
+    });
   };
 
   return Project;

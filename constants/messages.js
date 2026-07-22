@@ -23,6 +23,11 @@ export const successMessages = {
   PASSWORD_RESET_SUCCESSFUL: "Password reset successfully. Please login.",
   TRANSACTIONS_FETCHED: "Withdrawable transactions fetched successfully",
   STATUS_UPDATED: "Status Updated",
+
+  GALLERY_CATEGORY_CREATED: "Gallery category created successfully",
+  GALLERY_CATEGORY_UPDATED: "Gallery category updated successfully",
+  GALLERY_CATEGORY_DELETED: "Gallery category deleted successfully",
+  GALLERY_CATEGORIES_FETCHED: "Gallery categories fetched successfully",  
 };
 
 export const failureMessages = {
@@ -62,6 +67,11 @@ export const failureMessages = {
   SPIN_LIMIT_REACHED:
     "You have reached the maximum number of spins allowed for today. Please try again tomorrow.",
   NO_ACTIVE_PRIZES: "No active prizes configured",
+  GALLERY_CATEGORY_SAVE_FAILED: "Failed to save gallery category",
+  GALLERY_CATEGORY_NOT_FOUND: "Gallery category not found",
+  GALLERY_CATEGORIES_FETCH_FAILED: "Failed to fetch gallery categories",
+  GALLERY_CATEGORY_DELETE_FAILED: "Failed to delete gallery category",
+  GALLERY_CATEGORY_ID_REQUIRED: "Gallery category ID is required",
 };
 
 export const httpCodes = {

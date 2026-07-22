@@ -6,7 +6,10 @@ import UserBankDetailModel from "./models/user-bank-details.js";
 import configsModel from "./models/configs.js";
 import Images from "./models/images.js";
 import passwordResetTokensModel from "./models/password-reset-tokens.js";
-import project from "./models/project.js";
+import project from "./models/project/project.js";
+import GalleryCategoryModel from "./models/project/project-gallery.js";
+import GalleryImageModel from "./models/project/project-gallery-images.js";
+import GalleryVideoModel from "./models/project/project-gallery-videos.js";
 
 // Initialize all models
 const Users = UsersModel(sequelize);
@@ -17,7 +20,9 @@ const UserBankDetail = UserBankDetailModel(sequelize);
 const Config = configsModel(sequelize);
 const Image = Images(sequelize);
 const Project = project(sequelize);
-
+const GalleryCategory = GalleryCategoryModel(sequelize);
+const GalleryImage = GalleryImageModel(sequelize);
+const GalleryVideo = GalleryVideoModel(sequelize);
 
 // Create models object for associations
 const models = {
@@ -28,8 +33,11 @@ const models = {
   Config,
   PasswordResetTokens,
   Image,
-  Project
-  };
+  Project,
+  GalleryCategory,
+  GalleryImage,
+  GalleryVideo,
+};
 
 // Call associate functions
 Object.values(models).forEach((model) => {
@@ -47,7 +55,10 @@ const db = {
   CONFIG: Config,
   PASSWORD_RESET_TOKEN: PasswordResetTokens,
   IMAGES: Image,
-  PROJECT:Project
+  PROJECT: Project,
+  GALLERY_CATEGORY: GalleryCategory,
+  GALLERY_IMAGE: GalleryImage,
+  GALLERY_VIDEO: GalleryVideo,
 };
 
 export default db;

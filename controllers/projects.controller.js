@@ -33,3 +33,75 @@ export const createUpdateProject = async (req, res) => {
     return errorResponse(res, err.message, httpCodes.BAD_REQUEST, err);
   }
 };
+
+export const createUpdateGalleryCategory = async (req, res) => {
+  try {
+    const result = await projectService.createUpdateGalleryCategory(req.body);
+    
+    return successResponse(
+      res,
+      result,
+      result.id 
+        ? successMessages.GALLERY_CATEGORY_UPDATED 
+        : successMessages.GALLERY_CATEGORY_CREATED,
+      httpCodes.CREATED,
+    );
+  } catch (err) {
+    return errorResponse(
+      res, 
+      err.message || failureMessages.GALLERY_CATEGORY_SAVE_FAILED, 
+      httpCodes.BAD_REQUEST, 
+      err
+    );
+  }
+};
+
+export const getAllGalleryCategories = async (req, res) => {
+  try {
+    const categories = await projectService.getAllGalleryCategories();
+    
+    return successResponse(
+      res,
+      categories,
+      successMessages.GALLERY_CATEGORIES_FETCHED,
+      httpCodes.SUCCESS,
+    );
+  } catch (err) {
+    return errorResponse(
+      res, 
+      err.message || failureMessages.GALLERY_CATEGORIES_FETCH_FAILED, 
+      httpCodes.BAD_REQUEST, 
+      err
+    );
+  }
+};
+
+export const deleteGalleryCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    if (!id) {
+      return errorResponse(
+        res,
+        failureMessages.GALLERY_CATEGORY_ID_REQUIRED,
+        httpCodes.BAD_REQUEST,
+      );
+    }
+    
+    const result = await projectService.deleteGalleryCategory(id);
+    
+    return successResponse(
+      res,
+      result,
+      successMessages.GALLERY_CATEGORY_DELETED,
+      httpCodes.SUCCESS,
+    );
+  } catch (err) {
+    return errorResponse(
+      res, 
+      err.message || failureMessages.GALLERY_CATEGORY_DELETE_FAILED, 
+      httpCodes.BAD_REQUEST, 
+      err
+    );
+  }
+};

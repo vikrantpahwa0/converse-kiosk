@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'url';
 import path from 'path';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,5 +57,46 @@ export const saveBase64Image = async (base64Data, userId, expiration = 0) => {
   } catch (error) {
     console.error('ImgBB upload error:', error);
     throw new Error('Failed to upload image to ImgBB: ' + error.message);
+  }
+};
+
+export const saveBase64Video = async (base64Data, folder = 'gallery_videos') => {
+  try {
+    // Extract the base64 content
+    const matches = base64Data.match(/^data:video\/(\w+);base64,(.+)$/);
+    if (!matches) {
+      throw new Error('Invalid base64 video data');
+    }
+
+    const videoType = matches[1]; // mp4, webm, ogg, etc.
+    const base64Content = matches[2];
+    
+    // Convert base64 to buffer
+    const buffer = Buffer.from(base64Content, 'base64');
+    
+    // Generate unique filename
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(7);
+    const fileName = `${timestamp}-${randomString}.${videoType}`;
+    
+    // Create directory path in public folder
+    const publicDir = path.join(process.cwd(), 'public', folder);
+    
+    // Ensure directory exists
+    if (!fs.existsSync(publicDir)) {
+      fs.mkdirSync(publicDir, { recursive: true });
+    }
+    
+    // Full file path
+    const filePath = path.join(publicDir, fileName);
+    
+    // Write file to disk
+    fs.writeFileSync(filePath, buffer);
+    
+    // Return the public URL
+    return `/${folder}/${fileName}`;
+  } catch (error) {
+    console.error('Error saving video:', error);
+    throw new Error('Failed to save video: ' + error.message);
   }
 };
