@@ -105,3 +105,92 @@ export const deleteGalleryCategory = async (req, res) => {
     );
   }
 };
+
+export const createUpdateInventory = async (req, res) => {
+  try {
+    const result = await projectService.createUpdateInventory(req.body);
+    return successResponse(
+      res,
+      result,
+      result.id 
+        ? successMessages.INVENTORY_UPDATED 
+        : successMessages.INVENTORY_CREATED,
+      httpCodes.CREATED,
+    );
+  } catch (err) {
+    return errorResponse(
+      res,
+      err.message || failureMessages.INVENTORY_SAVE_FAILED,
+      httpCodes.BAD_REQUEST,
+      err
+    );
+  }
+};
+
+export const getAllInventories = async (req, res) => {
+  try {
+    const inventories = await projectService.getAllInventories();
+    return successResponse(
+      res,
+      inventories,
+      successMessages.INVENTORIES_FETCHED,
+      httpCodes.SUCCESS,
+    );
+  } catch (err) {
+    return errorResponse(
+      res,
+      err.message || failureMessages.INVENTORIES_FETCH_FAILED,
+      httpCodes.BAD_REQUEST,
+      err
+    );
+  }
+};
+
+export const getInventoryById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const inventory = await projectService.getInventoryById(id);
+    
+    if (!inventory) {
+      return errorResponse(
+        res,
+        failureMessages.INVENTORY_NOT_FOUND,
+        httpCodes.NOT_FOUND,
+      );
+    }
+    
+    return successResponse(
+      res,
+      inventory,
+      successMessages.INVENTORY_FETCHED,
+      httpCodes.SUCCESS,
+    );
+  } catch (err) {
+    return errorResponse(
+      res,
+      err.message || failureMessages.INVENTORY_FETCH_FAILED,
+      httpCodes.BAD_REQUEST,
+      err
+    );
+  }
+};
+
+export const deleteInventory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await projectService.deleteInventory(id);
+    return successResponse(
+      res,
+      result,
+      successMessages.INVENTORY_DELETED,
+      httpCodes.SUCCESS,
+    );
+  } catch (err) {
+    return errorResponse(
+      res,
+      err.message || failureMessages.INVENTORY_DELETE_FAILED,
+      httpCodes.BAD_REQUEST,
+      err
+    );
+  }
+};

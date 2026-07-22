@@ -11,7 +11,7 @@ import { codes } from "../constants/codes.js";
 import { saveBase64Image, saveBase64Video } from "../utils/saveBase64Image.js";
 
 const {
-  PROJECT, GALLERY_CATEGORY, GALLERY_IMAGE, GALLERY_VIDEO,
+  PROJECT, GALLERY_CATEGORY, GALLERY_IMAGE, GALLERY_VIDEO, PROJECT_INVENTORY, PROJECT_INVENTORY_UNIT
 } = db; 
 
 export const listProjects = async () => {
@@ -289,10 +289,7 @@ const handleImages = async (images, galleryCategoryId)=> {
 
     return response;
   }
-
-  /**
-   * Delete gallery category (soft delete)
-   */
+  
   export const deleteGalleryCategory = async (id)=> {
     const category = await GALLERY_CATEGORY.findByPk(id);
     if (!category) {
@@ -346,7 +343,6 @@ const handleImages = async (images, galleryCategoryId)=> {
     order: [["created_at", "DESC"]],
   });
 
-  // Format response - use .toJSON() to get plain object
   return categories.map((category) => {
     const plainCategory = category.toJSON();
     
@@ -367,3 +363,209 @@ const handleImages = async (images, galleryCategoryId)=> {
     };
   });
 };
+
+export const  createUpdateInventory = async(body) => {
+    const { id, project_id, tower_name, units, is_active = true } = body;
+
+    let inventory;
+
+    if (id) {
+      inventory = await PROJECT_INVENTORY.findByPk(id);
+      if (!inventory) {
+        throw new Error("Inventory not found");
+      }
+
+      await inventory.update({
+        project_id: project_id || inventory.project_id,
+        tower_name: tower_name || inventory.tower_name,
+        is_active: is_active !== undefined ? is_active : inventory.is_active,
+        updated_at: new Date(),
+      });
+    } else {
+      if (!project_id) {
+        throw new Error("Project ID is required");
+      }
+      if (!tower_name || !tower_name.trim()) {
+        throw new Error("Tower name is required");
+      }
+
+      inventory = await PROJECT_INVENTORY.create({
+        project_id,
+        tower_name: tower_name.trim(),
+        is_active: is_active !== undefined ? is_active : true,
+        created_at: new Date(),
+        updated_at: new Date(),
+      });
+    }
+
+    if (units !== undefined && units !== null) {
+      if (!Array.isArray(units) || units.length === 0) {
+        await PROJECT_INVENTORY_UNIT.destroy({
+          where: { inventory_id: inventory.id },
+        });
+      } else {
+        await handleUnits(units, inventory.id);
+      }
+    }
+
+    const completeInventory = await PROJECT_INVENTORY.findByPk(inventory.id, {
+      include: [
+        {
+          model: PROJECT_INVENTORY_UNIT,
+          as: "units",
+          where: { is_active: true },
+          required: false,
+          order: [["created_at", "ASC"]],
+        },
+        {
+          model: PROJECT,
+          as: "project",
+          attributes: ["id", "name"],
+        },
+      ],
+    });
+
+    const plainInventory = completeInventory.get({ plain: true });
+    return {
+      id: plainInventory.id,
+      project_id: plainInventory.project_id,
+      project_name: plainInventory.project?.name,
+      tower_name: plainInventory.tower_name,
+      is_active: plainInventory.is_active,
+      created_at: plainInventory.created_at,
+      updated_at: plainInventory.updated_at,
+      units: plainInventory.units || [],
+      unit_count: plainInventory.units ? plainInventory.units.length : 0,
+    };
+  }
+
+  export const  getAllInventories = async ()=> {
+    const inventories = await PROJECT_INVENTORY.findAll({
+      where: { is_active: true },
+      include: [
+        {
+          model: PROJECT_INVENTORY_UNIT,
+          as: "units",
+          where: { is_active: true },
+          required: false,
+          order: [["created_at", "ASC"]],
+        },
+        {
+          model: PROJECT,
+          as: "project",
+          attributes: ["id", "name"],
+        },
+      ],
+      order: [["created_at", "DESC"]],
+    });
+
+    return inventories.map((inventory) => {
+      const plainInventory = inventory.get({ plain: true });
+      return {
+        id: plainInventory.id,
+        project_id: plainInventory.project_id,
+        project_name: plainInventory.project?.name,
+        tower_name: plainInventory.tower_name,
+        is_active: plainInventory.is_active,
+        created_at: plainInventory.created_at,
+        updated_at: plainInventory.updated_at,
+        units: plainInventory.units || [],
+        unit_count: plainInventory.units ? plainInventory.units.length : 0,
+      };
+    });
+  }
+
+  export const getInventoryById = async (id)=> {
+    const inventory = await PROJECT_INVENTORY.findByPk(id, {
+      include: [
+        {
+          model: PROJECT_INVENTORY_UNIT,
+          as: "units",
+          where: { is_active: true },
+          required: false,
+          order: [["created_at", "ASC"]],
+        },
+        {
+          model: PROJECT,
+          as: "project",
+          attributes: ["id", "name"],
+        },
+      ],
+    });
+
+    if (!inventory) {
+      return null;
+    }
+
+    const plainInventory = inventory.get({ plain: true });
+    return {
+      id: plainInventory.id,
+      project_id: plainInventory.project_id,
+      project_name: plainInventory.project?.name,
+      tower_name: plainInventory.tower_name,
+      is_active: plainInventory.is_active,
+      created_at: plainInventory.created_at,
+      updated_at: plainInventory.updated_at,
+      units: plainInventory.units || [],
+      unit_count: plainInventory.units ? plainInventory.units.length : 0,
+    };
+  }
+
+  export const  deleteInventory = async (id)=> {
+    const inventory = await PROJECT_INVENTORY.findByPk(id);
+    if (!inventory) {
+      throw new Error("Inventory not found");
+    }
+
+    await inventory.update({
+      is_active: false,
+      updated_at: new Date(),
+    });
+
+    await PROJECT_INVENTORY_UNIT.update(
+      { is_active: false, updated_at: new Date() },
+      { where: { inventory_id: id } }
+    );
+
+    return { success: true, message: "Inventory deleted successfully" };
+  }
+
+
+  const handleUnits = async (units, inventoryId)=> {
+    const existingUnits = units.filter((unit) => unit.id);
+    const newUnits = units.filter((unit) => !unit.id);
+
+    const currentUnits = await PROJECT_INVENTORY_UNIT.findAll({
+      where: { inventory_id: inventoryId },
+      attributes: ["id"],
+    });
+
+    const currentUnitIds = currentUnits.map((unit) => unit.id);
+    const requestedUnitIds = existingUnits.map((unit) => unit.id);
+    const unitsToRemove = currentUnitIds.filter(
+      (id) => !requestedUnitIds.includes(id),
+    );
+
+    if (unitsToRemove.length > 0) {
+      await PROJECT_INVENTORY_UNIT.destroy({
+        where: {
+          inventory_id: inventoryId,
+          id: unitsToRemove,
+        },
+      });
+    }
+
+    for (const unit of newUnits) {
+      if (unit.name && unit.name.trim()) {
+        await PROJECT_INVENTORY_UNIT.create({
+          inventory_id: inventoryId,
+          name: unit.name.trim(),
+          is_active: true,
+          created_at: new Date(),
+          updated_at: new Date(),
+        });
+      }
+    }
+
+    return true;
+  }

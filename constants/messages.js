@@ -27,7 +27,13 @@ export const successMessages = {
   GALLERY_CATEGORY_CREATED: "Gallery category created successfully",
   GALLERY_CATEGORY_UPDATED: "Gallery category updated successfully",
   GALLERY_CATEGORY_DELETED: "Gallery category deleted successfully",
-  GALLERY_CATEGORIES_FETCHED: "Gallery categories fetched successfully",  
+  GALLERY_CATEGORIES_FETCHED: "Gallery categories fetched successfully", 
+  
+  INVENTORY_CREATED: "Inventory created successfully",
+  INVENTORY_UPDATED: "Inventory updated successfully",
+  INVENTORY_DELETED: "Inventory deleted successfully",
+  INVENTORIES_FETCHED: "Inventories fetched successfully",
+  INVENTORY_FETCHED: "Inventory fetched successfully",
 };
 
 export const failureMessages = {
@@ -72,6 +78,12 @@ export const failureMessages = {
   GALLERY_CATEGORIES_FETCH_FAILED: "Failed to fetch gallery categories",
   GALLERY_CATEGORY_DELETE_FAILED: "Failed to delete gallery category",
   GALLERY_CATEGORY_ID_REQUIRED: "Gallery category ID is required",
+
+  INVENTORY_SAVE_FAILED: "Failed to save inventory",
+  INVENTORY_NOT_FOUND: "Inventory not found",
+  INVENTORIES_FETCH_FAILED: "Failed to fetch inventories",
+  INVENTORY_FETCH_FAILED: "Failed to fetch inventory",
+  INVENTORY_DELETE_FAILED: "Failed to delete inventory",
 };
 
 export const httpCodes = {

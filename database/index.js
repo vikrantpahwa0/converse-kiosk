@@ -10,6 +10,8 @@ import project from "./models/project/project.js";
 import GalleryCategoryModel from "./models/project/project-gallery.js";
 import GalleryImageModel from "./models/project/project-gallery-images.js";
 import GalleryVideoModel from "./models/project/project-gallery-videos.js";
+import ProjectInventoryModel from "./models/project/project-inventory.js";
+import ProjectInventoryUnitModel from "./models/project/project-inventory-units.js";
 
 // Initialize all models
 const Users = UsersModel(sequelize);
@@ -23,6 +25,8 @@ const Project = project(sequelize);
 const GalleryCategory = GalleryCategoryModel(sequelize);
 const GalleryImage = GalleryImageModel(sequelize);
 const GalleryVideo = GalleryVideoModel(sequelize);
+const ProjectInventory = ProjectInventoryModel(sequelize);
+const ProjectInventoryUnit = ProjectInventoryUnitModel(sequelize);
 
 // Create models object for associations
 const models = {
@@ -37,6 +41,8 @@ const models = {
   GalleryCategory,
   GalleryImage,
   GalleryVideo,
+  ProjectInventory,
+  ProjectInventoryUnit,
 };
 
 // Call associate functions
@@ -59,6 +65,8 @@ const db = {
   GALLERY_CATEGORY: GalleryCategory,
   GALLERY_IMAGE: GalleryImage,
   GALLERY_VIDEO: GalleryVideo,
+  PROJECT_INVENTORY: ProjectInventory,
+  PROJECT_INVENTORY_UNIT: ProjectInventoryUnit,
 };
 
 export default db;
