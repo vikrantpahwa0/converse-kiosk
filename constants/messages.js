@@ -11,8 +11,11 @@ export const successMessages = {
     SURVEY_SUBMITTED: "Survey Submitted",
   },
   USER_FETCHED: "User fetched successfully",
+  PROJECTS_FETCHED: "Projects fetched successfully",
   EARNINGS_FETCHED: "Earnings fetched successfully",
   USER_UPDATED: "User updated successfully",
+  PROJECT_UPDATED: "Project updated successfully",
+
   ACCESS_TOKEN_REFRESHED: "Access token refreshed successfully",
   SPIN_COMPLETED: "Spin Completed",
 

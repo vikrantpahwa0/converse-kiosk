@@ -6,6 +6,7 @@ import UserBankDetailModel from "./models/user-bank-details.js";
 import configsModel from "./models/configs.js";
 import Images from "./models/images.js";
 import passwordResetTokensModel from "./models/password-reset-tokens.js";
+import project from "./models/project.js";
 
 // Initialize all models
 const Users = UsersModel(sequelize);
@@ -15,6 +16,8 @@ const RefreshTokens = refreshTokensModel(sequelize);
 const UserBankDetail = UserBankDetailModel(sequelize);
 const Config = configsModel(sequelize);
 const Image = Images(sequelize);
+const Project = project(sequelize);
+
 
 // Create models object for associations
 const models = {
@@ -25,6 +28,7 @@ const models = {
   Config,
   PasswordResetTokens,
   Image,
+  Project
   };
 
 // Call associate functions
@@ -43,6 +47,7 @@ const db = {
   CONFIG: Config,
   PASSWORD_RESET_TOKEN: PasswordResetTokens,
   IMAGES: Image,
+  PROJECT:Project
 };
 
 export default db;
